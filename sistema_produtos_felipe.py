@@ -4,6 +4,10 @@ categorias = []
 def adicionarProduto(produto):
     produtos.append(produto)
 
+def adicionarCategoria(categoria: str):
+    if categoria.lower() not in categorias:
+        categorias.append(categoria.lower())
+
 def deletarProduto(nome_produto: str):
     for produto in produtos:
         if str(produto['nome']).lower() == nome_produto.lower():
@@ -11,9 +15,14 @@ def deletarProduto(nome_produto: str):
 
 def filtrarPorCategoria(categoria: str, usar_fn_filter=False):
     if usar_fn_filter:
+        # Forma ALTERNATIVA para filtrar
+        
         return filter(lambda produto: str(produto['categoria']).lower() == categoria.lower())
 
     return [produto for produto in produtos if str(produto['categoria']).lower() == categoria.lower()]
+
+def soma_de_todos_os_precos(produtos):
+    return sum(produto['preco'] for produto in produtos)
 
 def mainRoutine():
     
@@ -30,6 +39,7 @@ def mainRoutine():
 
         if opcao == 5:
             opcao = -1
+            # Vai sair do sistema pois o while vai reconhecer opcao == -1
         
         if opcao == 1:
 
@@ -44,7 +54,7 @@ def mainRoutine():
             }
 
             adicionarProduto(produto)
-            categorias.append(categoria)
+            adicionarCategoria(categoria)
 
         if opcao == 2:
             nome_produto = str(input("Nome do produto para deletar: "))
@@ -64,14 +74,17 @@ def mainRoutine():
         if opcao == 4:
             print('Resumo dos produtos:\n')
 
-            print(f'Maior preço: {max(produtos, key=lambda p: p["preco"], default=None)}')
+            for produto in produtos:
+                print(f'{produto["nome"]} - {produto["categoria"]} | R${produto["preco"]}')
+
+            print(f'\nPreço total de todos os produtos: R${soma_de_todos_os_precos(produtos)}')
+
+            print(f'\nMaior preço: {max(produtos, key=lambda p: p["preco"], default=None)}')
             print(f'Menor preço: {min(produtos, key=lambda p: p["preco"], default=None)}')
 
             for categoria in categorias:
                 print(f'\nMaior preço em {categoria}: {max(filtrarPorCategoria(categoria), key=lambda p: p["preco"], default=None)}')
                 print(f'Menor preço em {categoria}: {min(filtrarPorCategoria(categoria), key=lambda p: p["preco"], default=None)}\n')
-
-
-
+                
 
 mainRoutine()
